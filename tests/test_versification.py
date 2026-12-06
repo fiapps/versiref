@@ -1,5 +1,7 @@
 """Tests for the Versification class."""
 
+import hashlib
+import json
 import logging
 import pathlib
 from importlib import resources
@@ -1020,3 +1022,80 @@ def test_bundled_versification_loads_without_warnings(
     with caplog.at_level(logging.WARNING, logger="versiref.versification"):
         Versification.from_file(str(path), identifier)
     assert not caplog.records
+
+
+def test_key_revision_loaded(tmp_path: pathlib.Path) -> None:
+    """A file's keyRevision is loaded, and a file without one has revision 0."""
+    assert Versification.named("org").key_revision >= 1
+    v = _versification(tmp_path, '{"keyRevision": 7, "maxVerses": {"GEN": [31]}}')
+    assert v.key_revision == 7
+    v = _versification(tmp_path, '{"maxVerses": {"GEN": [31]}}')
+    assert v.key_revision == 0
+    assert Versification().key_revision == 0
+
+
+@pytest.mark.parametrize("value", ['"1"', "-1", "1.0", "true"])
+def test_key_revision_must_be_non_negative_integer(
+    tmp_path: pathlib.Path, value: str
+) -> None:
+    """A keyRevision that is not a non-negative integer is rejected."""
+    with pytest.raises(ValueError, match="keyRevision"):
+        _versification(tmp_path, f'{{"keyRevision": {value}, "maxVerses": {{}}}}')
+
+
+# The keyRevision of each bundled versification, and a fingerprint of the data
+# that decides its integer verse keys: maxVerses (book order and chapter
+# lengths) and partialVerses (subverse ordinals). When this test fails because
+# that data changed, increment the file's keyRevision and record the new
+# revision and fingerprint here. Software that stored keys under the old
+# revision will then refuse them instead of misreading them.
+_KEY_FINGERPRINTS = {
+    "cei": (1, "9339584423b80c0cab529d5d1a1a112a3015a0eaedf91ad29cc30785ac816adf"),
+    "douay-rheims": (
+        1,
+        "b3d084261748272f9eecfc9ad6fe4c8847ee2772ed580dbf00642c75efcefddf",
+    ),
+    "eng": (1, "7c4cc32c2703bb5caad29c3db1830997d7d03c3dda1f61cca042425c113336dc"),
+    "lxx": (1, "854827c9c910d03e80458fb817794e35677e7cd103ed2226acac1ca35b7f1082"),
+    "nabre": (1, "f3eaa8490ff65c6bbb3a6706a7d9a4871d8becb22d4e6671ea5f81da71ca7115"),
+    "nova_vulgata": (
+        1,
+        "fb1eb1986c9718953c66eac68308ae5d9f5ed865e81daeb2412e6b7af02270cd",
+    ),
+    "org": (1, "943b743722b98af6b3548b3e210438d208397d27bced508afee05bffc45cf8e9"),
+    "rsc": (1, "c60fca5bca66230a64cca0796e48e4f86114aa97d7b7bc8fecef42f8c8df3322"),
+    "rso": (1, "1fd3a5f9799db156b35a8c023a072ad5b05746c56553f267b670ce1f128c12b4"),
+    "vulgata": (
+        1,
+        "bc8234adad6646450146bb68cc53b9a5cfacddb5eee6dd281b100dab91eedeca",
+    ),
+}
+
+
+def test_every_bundled_versification_has_a_key_fingerprint() -> None:
+    """Each bundled versification is covered by the key-revision check."""
+    assert sorted(_KEY_FINGERPRINTS) == sorted(Versification.available_names())
+
+
+@pytest.mark.parametrize("identifier", Versification.available_names())
+def test_key_revision_bumped_when_key_data_changes(identifier: str) -> None:
+    """A change to the data that decides verse keys comes with a new keyRevision."""
+    path = resources.files("versiref").joinpath(
+        "data", "versifications", f"{identifier}.json"
+    )
+    data = json.loads(path.read_text(encoding="utf-8"))
+    key_data = {
+        "maxVerses": data["maxVerses"],
+        "partialVerses": dict(sorted(data.get("partialVerses", {}).items())),
+    }
+    fingerprint = hashlib.sha256(json.dumps(key_data).encode()).hexdigest()
+    revision = Versification.named(identifier).key_revision
+    recorded_revision, recorded_fingerprint = _KEY_FINGERPRINTS[identifier]
+    if fingerprint != recorded_fingerprint:
+        assert revision > recorded_revision, (
+            f"{identifier}: maxVerses or partialVerses changed; "
+            f"increment keyRevision (now {revision}) in {identifier}.json"
+        )
+    assert (revision, fingerprint) == (recorded_revision, recorded_fingerprint), (
+        f"{identifier}: record ({revision}, {fingerprint!r}) in _KEY_FINGERPRINTS"
+    )

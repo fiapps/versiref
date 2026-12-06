@@ -6,6 +6,24 @@ This file is not packaged and is not part of the user documentation; it exists s
 
 ## How the JSON is interpreted
 
+### `keyRevision`
+
+A revision number for the data that decides integer verse keys (`BibleRef.range_keys`).
+Other packages, such as versiref-search and versiref-bible, store keys in databases along with this number, and refuse a database whose number differs from the installed data's.
+Incrementing it therefore tells them that their stored keys may no longer mean what they did, and that the database has to be rebuilt.
+
+Increment it for any change to `maxVerses` or `partialVerses`:
+
+- the book order gives each book its number in a key;
+- the chapter lengths give the end key of a whole chapter or book, so adding a verse to a chapter changes what an old key range for that chapter covers;
+- the order of a verse's parts gives the subverse ordinal in a key.
+
+Leave it alone for changes to `mappedVerses` or `excludedVerses`.
+A corrected mapping can change which verse a reference from another versification lands on, but every key still names the same verse of this versification, so such a fix is a gain in accuracy, like a parser that recognizes more references, and not a reason to refuse existing databases.
+
+The test `test_key_revision_bumped_when_key_data_changes` keeps a fingerprint of `maxVerses` and `partialVerses` for each file and fails when they change without a new `keyRevision`; record the new revision and fingerprint there along with the change.
+A file without a `keyRevision` (a user's own) loads with revision 0.
+
 ### `maxVerses`
 
 The last verse number of each chapter of each book, as a list per book.

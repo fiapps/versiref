@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `Versification.key_revision` tells whether integer verse keys stored by one release of versiref still mean the same verses in another. Each bundled versification starts at revision 1, and a release increments it when it changes the versification in a way that changes verse keys (its book order, chapter lengths, or inserted verses). Software that stores keys, such as an index database, can record the revision alongside the versification's identifier and refuse to read keys stored under a different one. A versification file can declare its revision with a `keyRevision` key; one that does not has revision 0.
+
 ## 0.15.0 - 2026-11-22
 
 ### Changed

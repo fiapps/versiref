@@ -108,7 +108,7 @@ The order of books in a versification's `maxVerses` decides which books lie insi
 - **`src/versiref/data/versifications/`** - JSON files defining chapter/verse divisions for different Bible texts (from UBSCAP GitHub repo, MIT licensed)
 - **`src/versiref/data/book_names/`** - JSON files mapping book IDs to names/abbreviations in different languages and styles (e.g., "en-sbl_abbreviations.json", "it-cei_nomi.json")
 
-`VERSIFICATIONS.md` (not packaged) records how the versification JSON is interpreted — notably that an unmapped location maps to itself, which makes a missing entry an assertion rather than a gap — and what the harder texts actually look like. Read it before editing versification data, especially for Greek Esther.
+`VERSIFICATIONS.md` (not packaged) records how the versification JSON is interpreted — notably that an unmapped location maps to itself, which makes a missing entry an assertion rather than a gap — and what the harder texts actually look like. Read it before editing versification data, especially for Greek Esther. A change to a file's `maxVerses` or `partialVerses` needs its `keyRevision` incremented (see `keyRevision` in `VERSIFICATIONS.md`); a test enforces this.
 
 ### Special Book ID Handling
 

@@ -126,6 +126,15 @@ class Versification:
         max_verses: last valid verse number for each chapter of each book
             The order of keys defines the book order.
         identifier: optional name for the versification
+        key_revision: revision of the data that decides integer verse keys
+            Incremented whenever a change to the book order, the chapter
+            lengths, or the inserted verses could change the key of a verse
+            or the keys spanned by a whole chapter or book, so that a stored
+            key may no longer mean what it did. Changes that leave keys
+            meaning what they did (verse mappings, excluded verses) leave it
+            alone. Software that stores keys should record it together with
+            the identifier and require an exact match when reading them back.
+            It is 0 for data that does not declare one (its ``keyRevision``).
 
     """
 
@@ -163,6 +172,7 @@ class Versification:
     _lettered: dict[str, dict[str, tuple[int, int, int]]] = field(
         init=False, default_factory=dict, repr=False
     )
+    key_revision: int = 0
 
     def __post_init__(self) -> None:
         """Index the lettered chapters among the inserted verses."""
@@ -211,6 +221,9 @@ class Versification:
             data = json.load(f)
         if "maxVerses" not in data:
             raise ValueError("Versification file does not match schema")
+        key_revision = data.get("keyRevision", 0)
+        if type(key_revision) is not int or key_revision < 0:
+            raise ValueError("keyRevision must be a non-negative integer")
 
         max_verses = {}
         for book, verses in data["maxVerses"].items():
@@ -318,6 +331,7 @@ class Versification:
             multi_from_org,
             partial_verses,
             excluded,
+            key_revision=key_revision,
         )
 
     @classmethod

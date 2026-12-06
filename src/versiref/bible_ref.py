@@ -1282,6 +1282,9 @@ class BibleRef:
                 a verse that has none). A range end that spreads to
                 a whole verse carries the maximal subverse ordinal so that it
                 includes that verse's inserted verses.
+                Keys stored for later use are only comparable while the
+                versification's :attr:`~Versification.key_revision` is
+                unchanged.
 
         """
         versification = self.versification
