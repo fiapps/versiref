@@ -9,6 +9,7 @@ VersiRef is a Python package for sophisticated parsing, manipulation, and printi
 - Query information about chapters and verses in different books of the Bible.
 
 Psalm 151 is written under the Psalms name ("Ps 151:1") whether a versification counts it as `PSA` 151 or as the separate book `PS2`.
+A style may also give `PS2` a name of its own for parsing, such as BibleWorks' "Psx 1:1", which is read just as "Ps 151:1" is.
 
 ## Overview of `versiref` classes
 

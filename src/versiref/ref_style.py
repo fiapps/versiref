@@ -94,7 +94,10 @@ class RefStyle:
 
     Attributes:
         names: Maps Bible book IDs to string abbreviations or full names.
-            PS2 entries are ignored; Psalm 151 uses the PSA name.
+            A PS2 entry is recognized when parsing (BibleWorks' "Psx 1:1"
+            is Psalm 151:1) but never used for formatting, where Psalm 151
+            takes the PSA name; it is moved out of names into
+            recognized_names.
         chapter_verse_separator: Separates chapter number from verse ranges
         range_separator: Separates the ends of a range. Defaults to an en dash.
         following_verse: indicates the range ends at the verse following the start
@@ -142,18 +145,16 @@ class RefStyle:
                 f"Invalid chapter_number_style: {self.chapter_number_style!r} "
                 f"(expected one of {', '.join(_CHAPTER_NUMBER_STYLES)})"
             )
-        if "PS2" in self.names:
+        separate_psalm = self.names.get("PS2")
+        if separate_psalm is not None:
             self.names = {
                 book: name for book, name in self.names.items() if book != "PS2"
             }
         if not self.recognized_names:
             self.recognized_names = _invert(self.names)
-        if "PS2" in self.recognized_names.values():
-            self.recognized_names = {
-                name: book
-                for name, book in self.recognized_names.items()
-                if book != "PS2"
-            }
+            if separate_psalm is not None:
+                # Another book's claim to the name comes first.
+                self.recognized_names.setdefault(separate_psalm, "PS2")
 
     def __str__(self) -> str:
         """Return a string representation of this style.
@@ -227,7 +228,7 @@ class RefStyle:
             {
                 name: id
                 for name, id in names.items()
-                if name not in self.recognized_names and id != "PS2"
+                if name not in self.recognized_names
             }
         )
 
@@ -243,17 +244,28 @@ class RefStyle:
             names: A dictionary mapping book IDs to their new names or
                 abbreviations.
 
+        A PS2 name is only recognized, since Psalm 151 is formatted under the
+        PSA name.
+
         Raises:
             ValueError: If two books would then share a name, apart from
                 PSA/PSAS and EST/ESG. The style is left unchanged.
 
         """
+        separate_psalm = names.get("PS2")
         names = {book: name for book, name in names.items() if book != "PS2"}
         new_names = {**self.names, **names}
         inverted = _invert(new_names)
+        if separate_psalm is not None and separate_psalm in inverted:
+            raise ValueError(
+                f"Both {inverted[separate_psalm]} and PS2 are abbreviated as "
+                f"{separate_psalm}."
+            )
         self.names = new_names
         for name in names.values():
             self.recognized_names[name] = inverted[name]
+        if separate_psalm is not None:
+            self.recognized_names[separate_psalm] = "PS2"
 
     def also_recognize_versifications(self, mapping: dict[str, str]) -> None:
         """Add designators to the versification_identifiers mapping.

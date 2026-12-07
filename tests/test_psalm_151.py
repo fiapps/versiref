@@ -120,27 +120,70 @@ def test_whole_separate_book_prints_as_a_psalm() -> None:
 
 @pytest.mark.parametrize(
     "recognized_names",
-    [None, {"Ps": "PSA", "Pss": "PSAS", "Ignored": "PS2"}, {"Ignored": "PS2"}],
+    [None, {"Ps": "PSA", "Pss": "PSAS", "Psx": "PS2"}],
 )
-def test_ps2_names_are_ignored(recognized_names: dict[str, str] | None) -> None:
-    """PS2 does not acquire an independent name through style APIs."""
+def test_ps2_names_are_recognized_but_not_formatted(
+    recognized_names: dict[str, str] | None,
+) -> None:
+    """A name for PS2 reads as Psalm 151, which still formats under PSA."""
     style = RefStyle(
-        names={"PSA": "Ps", "PSAS": "Pss", "PS2": "Ignored"},
+        names={"PSA": "Ps", "PSAS": "Pss", "PS2": "Psx"},
         recognized_names=recognized_names or {},
     )
-    style.override_names({"PS2": "Still ignored"})
-    style.also_recognize({"Also ignored": "PS2"})
+    style.override_names({"PS2": "Ps151"})
+    style.also_recognize({"Psalm 151": "PS2"})
+    assert "PS2" not in style.names
     assert style.book_name("PS2") == "Ps"
     assert style.book_name("PS2", plural=True) == "Pss"
-    parser = RefParser(style, Versification.named("org"))
-    assert parser.parse("Ignored 1", silent=True) is None
-    assert parser.parse("Still ignored 1", silent=True) is None
-    assert parser.parse("Also ignored 1", silent=True) is None
-    if recognized_names == {"Ignored": "PS2"}:
-        assert style.recognized_names == {}
-        assert parser.parse("Ps 151:1", silent=True) is None
-    else:
-        assert parser.parse("Ps 151:1") is not None
+    org = Versification.named("org")
+    parser = RefParser(style, org)
+    expected = BibleRef.for_range("PS2", 1, 2, versification=org)
+    for text in ["Psx 1:2", "Ps151 1:2", "Psalm 151 1:2", "Ps 151:2"]:
+        ref = parser.parse(text)
+        assert ref is not None
+        assert ref.ranges[0].start == expected.ranges[0].start
+        assert ref.format(style) == "Ps 151:2"
+
+
+@pytest.mark.parametrize(
+    ("versification_name", "book", "chapter"),
+    [("eng", "PS2", 1), ("org", "PS2", 1), ("lxx", "PSA", 151)],
+)
+def test_bibleworks_separate_psalm_name(
+    versification_name: str, book: str, chapter: int
+) -> None:
+    """BibleWorks' "Psx 1:N" is placed wherever "Ps 151:N" is."""
+    style = RefStyle.named("en-bibleworks")
+    parser = RefParser(style, Versification.named(versification_name))
+    for text in ["Psx 1:1-3", "Psa 151:1-3"]:
+        ref = parser.parse(text)
+        assert ref is not None
+        verse_range = ref.ranges[0]
+        assert (verse_range.start.book, verse_range.start.chapter) == (book, chapter)
+        assert (verse_range.start.verse, verse_range.end.verse) == (1, 3)
+        assert ref.format(style) == "Psa 151:1–3"
+    whole = parser.parse("Psx")
+    named = parser.parse("Psa 151")
+    assert whole is not None
+    assert named is not None
+    assert list(whole.range_keys()) == list(named.range_keys())
+
+
+def test_scan_finds_separate_psalm_name() -> None:
+    """Scanning text recognizes a PS2 name like any other book name."""
+    parser = RefParser(RefStyle.named("en-bibleworks"), Versification.named("eng"))
+    found = [ref for ref, _, _ in parser.scan_string("David's psalm (Psx 1:1).")]
+    assert [ref.original_text for ref in found] == ["Psx 1:1"]
+    assert found[0].ranges[0].start == RefPoint("PS2", 1, 1)
+
+
+def test_ps2_name_cannot_take_another_books_name() -> None:
+    """Another book keeps a name that a PS2 entry would share."""
+    style = RefStyle(names={"PSA": "Ps", "PS2": "Ps"})
+    assert style.recognized_names["Ps"] == "PSA"
+    with pytest.raises(ValueError, match="PS2"):
+        style.override_names({"PS2": "Ps"})
+    assert style.recognized_names["Ps"] == "PSA"
 
 
 def test_invalid_psalm_reports_its_public_chapter() -> None:

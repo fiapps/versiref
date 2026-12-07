@@ -79,7 +79,7 @@ These sets are simply dictionaries, but perhaps we need to store them in files o
 ### Bible IDs that require special handling
 
 * PSA: we need to allow for both a singular and a plural form. The latter can be coded in abbreviation lists as PSAS, e.g., `"PSA": "Psalm", "PSAS": "Psalms"
-* PS2: this is Psalm 151. It uses the PSA abbreviation (or PSAS when referenced with other psalms). Any abbreviation defined for PS2 will be ignored. Perhaps we should issue a warning if it's defined.
+* PS2: this is Psalm 151. It is formatted with the PSA abbreviation (or PSAS when referenced with other psalms). An abbreviation defined for PS2 is recognized when parsing, as a source may write Psalm 151 as a book of its own (BibleWorks' "Psx 1:1"), and is read as Psalm 151; it is never used for formatting.
 * ESG: this is Greek portions of Esther. Special handling may be required when it uses the same name as EST but letters for chapters (e.g., NABRE).
 
 ## RefParser

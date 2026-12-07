@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- A style's name for Psalm 151 as a book of its own (`PS2`), such as `Psx` in `en-bibleworks`, is recognized again when parsing: "Psx 1:1" is read as "Ps 151:1" is, as `PS2` 1:1 or as `PSA` 151:1 depending on the versification. 0.15.0 ignored such names, so references and Bible texts that use them were no longer recognized. Psalm 151 is still formatted under the Psalms name.
+
 ## 0.16.0 - 2026-12-06
 
 ### Added

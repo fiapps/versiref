@@ -51,6 +51,11 @@ def _opt_int(tokens: pp.ParseResults, name: str) -> int | None:
     return int(tokens[name]) if name in tokens else None
 
 
+def _as_psalm_151(point: RefPoint) -> RefPoint:
+    """Read a point in the separate book of Psalm 151 (PS2) as Psalm 151."""
+    return RefPoint("PSA", 151, point.verse, point.subverse)
+
+
 @dataclass
 class _Draft:
     """A verse range as the grammar finds it, before its context is known.
@@ -733,6 +738,21 @@ class RefParser:
             designated = tokens["versification_designator"]
             assert isinstance(designated, Versification)
             versification = designated
+
+        # A name for the separate book (BibleWorks' "Psx 1:1") means what
+        # "Ps 151:1" does, so it is read as Psalm 151 and placed below.
+        ranges = [
+            VerseRange(
+                _as_psalm_151(verse_range.start),
+                _as_psalm_151(verse_range.end),
+                verse_range.original_text,
+            )
+            if verse_range.start.book == verse_range.end.book == "PS2"
+            and verse_range.start.chapter in (None, 1)
+            and verse_range.end.chapter in (None, 1)
+            else verse_range
+            for verse_range in ranges
+        ]
 
         if versification.includes("PS2") and versification.last_verse("PSA", 151) < 0:
 
