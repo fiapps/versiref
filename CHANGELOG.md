@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- `RefStyle.from_dict()` accepts any `Mapping[str, object]`, not only a `dict[str, object]`. A type checker no longer rejects a dict literal whose values have mixed types, such as `{"base": "en-sbl", "override_names": {...}}`, because `dict` is invariant in its value type.
+
 ## 0.16.1 - 2026-12-06
 
 ### Fixed

@@ -7,7 +7,7 @@ are converted to and from strings.
 import fnmatch
 import json
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from importlib import resources
 from typing import cast
@@ -288,7 +288,7 @@ class RefStyle:
         )
 
     @classmethod
-    def from_dict(cls, data: dict[str, object]) -> "RefStyle":
+    def from_dict(cls, data: Mapping[str, object]) -> "RefStyle":
         """Create an instance from a dictionary.
 
         Args:

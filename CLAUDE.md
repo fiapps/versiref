@@ -20,7 +20,7 @@ uv run pytest --cov              # Report branch coverage, with the lines missed
 
 ### Code Quality
 ```sh
-uv run mypy src/versiref         # Type checking (strict mode enabled)
+uv run mypy src/versiref tests   # Type checking (strict mode enabled)
 uv run ruff check                # Linting
 uv run ruff format               # Code formatting
 ```

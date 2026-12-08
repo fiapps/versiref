@@ -430,9 +430,15 @@ def test_designator_applies_to_whole_list() -> None:
 def test_designator_aliases_and_longest_match() -> None:
     """Aliases resolve, and 'Vulgate' is not parsed as 'Vulg.' plus 'ate'."""
     parser = _make_designator_parser()
-    assert parser.parse("Esth 13 Vulgate").versification.identifier == "vulgata"
-    assert parser.parse("Gen 1:1 (LXX)").versification.identifier == "lxx"
-    assert parser.parse("Gen 1:1 LXX").versification.identifier == "lxx"
+    for text, expected in [
+        ("Esth 13 Vulgate", "vulgata"),
+        ("Gen 1:1 (LXX)", "lxx"),
+        ("Gen 1:1 LXX", "lxx"),
+    ]:
+        ref = parser.parse(text)
+        assert ref is not None
+        assert ref.versification is not None
+        assert ref.versification.identifier == expected
 
 
 def test_scan_string_includes_designator_in_span() -> None:
@@ -443,9 +449,11 @@ def test_scan_string_includes_designator_in_span() -> None:
     assert len(refs) == 2
     designated, start, end = refs[0]
     assert text[start:end] == "Dan 13:23 Vulg."
+    assert designated.versification is not None
     assert designated.versification.identifier == "vulgata"
     plain, p_start, p_end = refs[1]
     assert text[p_start:p_end] == "Gen 1:1"
+    assert plain.versification is not None
     assert plain.versification.identifier == "eng"
 
 
@@ -454,6 +462,7 @@ def test_empty_designator_map_unchanged() -> None:
     parser = _make_parser()
     ref = parser.parse("Gen 1:1")
     assert ref is not None
+    assert ref.versification is not None
     assert ref.versification.identifier == "eng"
     # A trailing word that is not a designator is not consumed.
     assert parser.parse("Gen 1:1 Vulg.", silent=True) is None
@@ -590,6 +599,7 @@ def test_custom_verse_range_separator_with_designator() -> None:
     parser = _make_dot_separator_parser()
     ref = parser.parse("Esth 15:5.10.15 Vulg.")
     assert ref is not None
+    assert ref.versification is not None
     assert ref.versification.identifier == "vulgata"
     assert ref.is_valid()
     ranges = ref.ranges
