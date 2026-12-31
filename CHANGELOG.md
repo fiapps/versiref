@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `RefStyle.also_recognize()` and the `also_recognize` key in a style definition now use the first accepted name for a missing book when formatting it. Existing formatting names keep their precedence (#32).
 - `RefStyle.from_dict()` accepts any `Mapping[str, object]`, not only a `dict[str, object]`. A type checker no longer rejects a dict literal whose values have mixed types, such as `{"base": "en-sbl", "override_names": {...}}`, because `dict` is invariant in its value type.
 
 ## 0.16.1 - 2026-12-06

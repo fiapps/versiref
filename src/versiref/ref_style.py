@@ -214,7 +214,9 @@ class RefStyle:
     def also_recognize(self, names: dict[str, str] | str) -> None:
         """Add a set of book names to the recognized_names mapping.
 
-        In the event of a conflict, the existing name will be preferred.
+        Existing names take precedence. For a book without a formatting
+        name, the first accepted name also supplies its formatting name.
+        The special PS2 and PSAS aliases do not change how psalms are printed.
 
         Args:
             names: Either a dictionary mapping names or abbreviations to book IDs,
@@ -224,13 +226,14 @@ class RefStyle:
         """
         if isinstance(names, str):
             names = _invert(standard_names(names))
-        self.recognized_names.update(
-            {
-                name: id
-                for name, id in names.items()
-                if name not in self.recognized_names
-            }
-        )
+        reserved = set(self.names.values())
+        updated = self.names.copy()
+        for name, book in names.items():
+            if self.recognized_names.setdefault(name, book) != book:
+                continue
+            if book not in ("PS2", "PSAS") and name not in reserved:
+                updated.setdefault(book, name)
+        self.names = updated
 
     def override_names(self, names: dict[str, str]) -> None:
         """Replace the names of some books.
@@ -298,7 +301,8 @@ class RefStyle:
                 fields override the defaults (or the base style's values), an
                 optional "override_names" dict maps book IDs to names that
                 replace their existing ones (see :meth:`override_names`), an
-                optional "also_recognize" list adds extra recognized names, and an
+                optional "also_recognize" list adds names for parsing and fills
+                missing formatting names (see :meth:`also_recognize`), and an
                 optional "versification_identifiers" dict maps trailing
                 designators to versification id strings (existing entries win, so
                 a base style's designators are preserved).

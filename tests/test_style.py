@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from versiref import RefParser, Versification
+from versiref import BibleRef, RefParser, Versification
 from versiref.ref_style import RefStyle, available_standard_names, standard_names
 
 
@@ -159,6 +159,30 @@ def test_from_dict_with_also_recognize_mixed() -> None:
     )
     assert style.recognized_names["Genesis"] == "GEN"
     assert style.recognized_names["Cant"] == "SNG"
+
+
+def test_also_recognize_formats_a_missing_book() -> None:
+    """The first available name supplies a missing book's formatting name."""
+    style = RefStyle.from_dict(
+        {
+            "base": "la-vetus",
+            "also_recognize": [{"Gen.": "2ES", "IV Esdrae": "2ES"}, {"4 Esd.": "2ES"}],
+        }
+    )
+    assert style.recognized_names["Gen."] == "GEN"
+    assert style.recognized_names["4 Esd."] == "2ES"
+    assert BibleRef.for_range("2ES", 2, 6).format(style) == "IV Esdrae II, 6"
+
+
+def test_also_recognize_standard_names() -> None:
+    """Supplement a style without changing existing names or the caller's dict."""
+    names = {"GEN": "Gn", "PSA": "Ps."}
+    style = RefStyle(names)
+    style.also_recognize("en-sbl_names")
+    assert style.book_name("GEN") == "Gn"
+    assert style.book_name("EXO") == "Exodus"
+    assert style.book_name("PSA", plural=True) == "Ps."
+    assert names == {"GEN": "Gn", "PSA": "Ps."}
 
 
 # --- override_names tests ---
@@ -511,6 +535,9 @@ def test_given_recognized_names_are_kept() -> None:
     """Recognized names passed to the constructor are not derived from names."""
     style = RefStyle(names={"GEN": "Gn"}, recognized_names={"Genesis": "GEN"})
     assert style.recognized_names == {"Genesis": "GEN"}
+    style.also_recognize({"Gn": "JON", "Gio": "JON"})
+    assert style.recognized_names["Gn"] == "JON"
+    assert style.book_name("JON") == "Gio"
 
 
 @pytest.mark.parametrize(
