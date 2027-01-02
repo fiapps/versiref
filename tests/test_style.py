@@ -228,6 +228,15 @@ def test_cmos_styles_recognize_alternative_apocrypha_names(style_name: str) -> N
     assert recognized["Prayer of Manasses"] == "MAN"
 
 
+def test_cmos_long_abbreviates_wisdom_of_solomon() -> None:
+    """Wisdom has its documented abbreviation, and the former one still parses."""
+    assert RefStyle.named("en-cmos_long").book_name("WIS") == "Wisd. of Sol."
+    for name in ("en-cmos_long", "en-cmos_short", "en-nabre", "en-bibleworks"):
+        recognized = RefStyle.named(name).recognized_names
+        assert recognized["Ws."] == "WIS"
+        assert recognized["Wisd. of Sol."] == "WIS"
+
+
 # --- override_names tests ---
 
 

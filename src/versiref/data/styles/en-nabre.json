@@ -1,4 +1,4 @@
 {
   "base": "en-sbl",
-  "also_recognize": ["en-cmos_short", "en-cmos_long"]
+  "also_recognize": ["en-cmos_short", "en-cmos_long", {"Ws.": "WIS"}]
 }

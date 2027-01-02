@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A book that a style recognizes but has no name for is now formatted with the first name the style recognizes it by, instead of raising `ValueError`. A style built on `la-vetus` that recognizes `IV Esdrae` through `also_recognize` can therefore format what it parses. Among the bundled styles, `en-cmos_long`, `en-cmos_short`, and `en-douay-rheims` can now format several more books, mostly apocryphal, under their full names. `RefStyle.names` itself is unchanged (#32).
+- The `en-cmos_long` book names give Wisdom as `Wisd. of Sol.`, the *Chicago Manual of Style*'s abbreviation of "Wisdom of Solomon", instead of `Ws.`, which Chicago does not have. The bundled styles that recognized `Ws.` still do, but the name set by itself no longer includes it.
 - `RefStyle.from_dict()` accepts any `Mapping[str, object]`, not only a `dict[str, object]`. A type checker no longer rejects a dict literal whose values have mixed types, such as `{"base": "en-sbl", "override_names": {...}}`, because `dict` is invariant in its value type.
 
 ## 0.16.1 - 2026-12-06

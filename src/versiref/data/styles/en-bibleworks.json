@@ -1,7 +1,7 @@
 {
   "names": "en-bibleworks",
   "also_recognize": [
-    {"Jda": "JDG"},
+    {"Jda": "JDG", "Ws.": "WIS"},
     "en-cmos_short",
     "en-cmos_long",
     "en-sbl_names",
