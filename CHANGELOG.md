@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- The `en-cmos_long` book names now include Tobit (`Tob.`) and Judith (`Jth.`), which were missing. Styles that use or recognize this set read these abbreviations, and the `en-cmos_long` style formats with them.
+
 ### Changed
 
 - A book that a style recognizes but has no name for is now formatted with the first name the style recognizes it by, instead of raising `ValueError`. A style built on `la-vetus` that recognizes `IV Esdrae` through `also_recognize` can therefore format what it parses. Among the bundled styles, `en-cmos_long`, `en-cmos_short`, and `en-douay-rheims` can now format several more books, mostly apocryphal, under their full names. `RefStyle.names` itself is unchanged (#32).

@@ -208,6 +208,17 @@ def test_invalid_reason_names_psalm_151_by_a_recognized_name() -> None:
     assert "Ps 151" in reason
 
 
+def test_cmos_long_abbreviates_tobit_and_judith() -> None:
+    """Tobit and Judith have their traditional Chicago abbreviations."""
+    style = RefStyle.named("en-cmos_long")
+    parser = RefParser(style, Versification.named("eng"))
+    for text, full in (("Tob. 4:15", "Tobit 4:15"), ("Jth. 9:11", "Judith 9:11")):
+        for source in (text, full):
+            ref = parser.parse(source)
+            assert ref is not None
+            assert ref.format(style) == text
+
+
 # --- override_names tests ---
 
 
