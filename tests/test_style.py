@@ -219,6 +219,15 @@ def test_cmos_long_abbreviates_tobit_and_judith() -> None:
             assert ref.format(style) == text
 
 
+@pytest.mark.parametrize("style_name", ["en-cmos_long", "en-cmos_short"])
+def test_cmos_styles_recognize_alternative_apocrypha_names(style_name: str) -> None:
+    """Names that Chicago lists as alternatives are recognized."""
+    recognized = RefStyle.named(style_name).recognized_names
+    assert recognized["Ecclus."] == "SIR"
+    assert recognized["Rest of Esther"] == "ESG"
+    assert recognized["Prayer of Manasses"] == "MAN"
+
+
 # --- override_names tests ---
 
 

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The `en-cmos_long` book names now include Tobit (`Tob.`) and Judith (`Jth.`), which were missing. Styles that use or recognize this set read these abbreviations, and the `en-cmos_long` style formats with them.
+- The `en-cmos_long` and `en-cmos_short` styles recognize more names from the *Chicago Manual of Style*: `Ecclus.` (Sirach), `Rest of Esther`, and `Prayer of Manasses`.
 
 ### Changed
 
