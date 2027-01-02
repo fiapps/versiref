@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from versiref import RefParser, Versification
+from versiref import BibleRef, RefParser, Versification
 from versiref.ref_style import RefStyle, available_standard_names, standard_names
 
 
@@ -159,6 +159,53 @@ def test_from_dict_with_also_recognize_mixed() -> None:
     )
     assert style.recognized_names["Genesis"] == "GEN"
     assert style.recognized_names["Cant"] == "SNG"
+
+
+def test_also_recognized_book_round_trips() -> None:
+    """A book the style only recognizes is formatted by its first such name."""
+    style = RefStyle.from_dict(
+        {
+            "base": "la-vetus",
+            "also_recognize": [{"Gen.": "2ES", "IV Esdrae": "2ES"}, {"4 Esd.": "2ES"}],
+        }
+    )
+    parser = RefParser(style, Versification.named("vulgata"))
+    for text in ("IV Esdrae II, 6", "4 Esd. II, 6"):
+        ref = parser.parse(text)
+        assert ref is not None
+        assert ref.format(style) == "IV Esdrae II, 6"
+    assert style.recognized_names["Gen."] == "GEN"
+
+
+def test_also_recognize_standard_names_fills_gaps() -> None:
+    """Recognized names supply missing books without replacing existing names."""
+    names = {"GEN": "Gn", "PSA": "Ps."}
+    style = RefStyle(names)
+    style.also_recognize("en-sbl_names")
+    assert style.book_name("GEN") == "Gn"
+    assert style.book_name("EXO") == "Exodus"
+    assert style.book_name("PSA", plural=True) == "Ps."
+    assert style.names == {"GEN": "Gn", "PSA": "Ps."}
+
+
+def test_override_names_displaces_a_recognized_formatting_name() -> None:
+    """An override may take the name that another book was formatted with."""
+    style = RefStyle({"GEN": "Gn"})
+    style.also_recognize({"Cant": "SNG", "Song": "SNG"})
+    assert style.book_name("SNG") == "Cant"
+    style.override_names({"ECC": "Cant"})
+    assert style.book_name("ECC") == "Cant"
+    assert style.book_name("SNG") == "Song"
+
+
+def test_invalid_reason_names_psalm_151_by_a_recognized_name() -> None:
+    """Psalm 151 keeps its number when only recognized_names has the Psalms."""
+    style = RefStyle({"GEN": "Gn"})
+    style.also_recognize({"Ps": "PSA"})
+    ref = BibleRef.for_range("PS2", 1, 99, versification=Versification.named("lxx"))
+    reason = ref.invalid_reason(style)
+    assert reason is not None
+    assert "Ps 151" in reason
 
 
 # --- override_names tests ---

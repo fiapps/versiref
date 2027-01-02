@@ -614,12 +614,8 @@ def _range_reason(
             return book
 
     def chapter_number(point: RefPoint) -> int | None:
-        if (
-            style is not None
-            and "PSA" in style.names
-            and point.book == "PS2"
-            and point.chapter == 1
-        ):
+        named_as_psalm = label("PS2") != "PS2"
+        if named_as_psalm and point.book == "PS2" and point.chapter == 1:
             return 151
         return point.chapter
 

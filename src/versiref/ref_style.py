@@ -108,7 +108,9 @@ class RefStyle:
             (default), "roman" (uppercase Roman numerals, e.g. "XLIV"), or
             "roman-lower" (lowercase, e.g. "xliv"). Verse numbers are always
             Arabic.
-        recognized_names: Maps abbreviations/names to Bible book IDs for parsing
+        recognized_names: Maps abbreviations/names to Bible book IDs for parsing.
+            The first name given for a book that is missing from names is also
+            used to format it.
         versification_identifiers: Maps a trailing designator (e.g. "Vulg.",
             "(LXX)") to a versification id string (e.g. "vulgata", "lxx"). A
             parser uses these to recognize a designator at the end of a reference
@@ -173,6 +175,9 @@ class RefStyle:
     def book_name(self, book_id: str, plural: bool = False) -> str:
         """Return the name used to format a book.
 
+        A book missing from names takes the first of the recognized_names
+        that stands for it.
+
         Args:
             book_id: The book to name.
             plural: If True, name the Psalms in the plural ("Pss" rather than
@@ -183,16 +188,19 @@ class RefStyle:
             The book's name in this style.
 
         Raises:
-            ValueError: If the style has no name for the book.
+            ValueError: If the style neither names nor recognizes the book.
 
         """
         if book_id == "PS2":
             book_id = "PSA"
         if plural and book_id == "PSA" and "PSAS" in self.names:
             return self.names["PSAS"]
-        if book_id not in self.names:
-            raise ValueError(f"Unknown book ID: {book_id}")
-        return self.names[book_id]
+        if book_id in self.names:
+            return self.names[book_id]
+        for name, recognized_id in self.recognized_names.items():
+            if recognized_id == book_id:
+                return name
+        raise ValueError(f"Unknown book ID: {book_id}")
 
     def format_chapter(self, chapter: int) -> str:
         """Render a chapter number according to the style's chapter_number_style.
@@ -214,7 +222,9 @@ class RefStyle:
     def also_recognize(self, names: dict[str, str] | str) -> None:
         """Add a set of book names to the recognized_names mapping.
 
-        In the event of a conflict, the existing name will be preferred.
+        In the event of a conflict, the existing name will be preferred. A book
+        that the style has no name for is formatted with the first name it is
+        recognized by (see :meth:`book_name`).
 
         Args:
             names: Either a dictionary mapping names or abbreviations to book IDs,
@@ -298,7 +308,9 @@ class RefStyle:
                 fields override the defaults (or the base style's values), an
                 optional "override_names" dict maps book IDs to names that
                 replace their existing ones (see :meth:`override_names`), an
-                optional "also_recognize" list adds extra recognized names, and an
+                optional "also_recognize" list adds extra recognized names, which
+                also serve to format books the style does not otherwise name
+                (see :meth:`also_recognize`), and an
                 optional "versification_identifiers" dict maps trailing
                 designators to versification id strings (existing entries win, so
                 a base style's designators are preserved).
