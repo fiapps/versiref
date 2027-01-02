@@ -237,6 +237,21 @@ def test_cmos_long_abbreviates_wisdom_of_solomon() -> None:
         assert recognized["Wisd. of Sol."] == "WIS"
 
 
+@pytest.mark.parametrize(
+    ("style_name", "book", "name"),
+    [
+        ("en-cmos_long", "HOS", "Hosea"),
+        ("en-cmos_short", "ZEP", "Zep"),
+        ("en-cmos_short", "1TI", "1 Tm"),
+        ("en-cmos_short", "2TI", "2 Tm"),
+        ("en-cmos_short", "SUS", "Sus"),
+    ],
+)
+def test_cmos_styles_use_chicago_names(style_name: str, book: str, name: str) -> None:
+    """These books are formatted with the names Chicago gives them."""
+    assert RefStyle.named(style_name).book_name(book) == name
+
+
 # --- override_names tests ---
 
 
